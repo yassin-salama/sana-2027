@@ -146,7 +146,7 @@ button[disabled]{opacity:.6;cursor:default}
 
   function getPayload() {
     if (!payloadPromise) {
-      payloadPromise = fetch('payload.bin?v=1798747349429', { cache: 'force-cache' }).then(function (r) {
+      payloadPromise = fetch('payload.bin?v=1798747896354', { cache: 'force-cache' }).then(function (r) {
         if (!r.ok) throw new Error('payload');
         return r.arrayBuffer();
       }).catch(function (e) {
@@ -189,11 +189,23 @@ button[disabled]{opacity:.6;cursor:default}
     var header = JSON.parse(headerJson);
     var offset = 4 + hlen;
     var urls = {};
+    var spans = {};
     header.files.forEach(function (f) {
-      var slice = bytes.slice(offset, offset + f.len);
+      spans[f.name] = { start: offset, len: f.len, mime: f.mime };
       offset += f.len;
+      // الكبسولة متتفتحش غير يومها: الفويس نوت ميتحولش لرابط دلوقتي
+      if (f.name === 'voice.m4a') return;
+      var slice = bytes.slice(spans[f.name].start, spans[f.name].start + f.len);
       urls[f.name] = URL.createObjectURL(new Blob([slice], { type: f.mime }));
     });
+    window.__assetUrl = function (name) {
+      if (urls[name]) return urls[name];
+      var s = spans[name];
+      if (!s) return '';
+      var part = bytes.slice(s.start, s.start + s.len);
+      urls[name] = URL.createObjectURL(new Blob([part], { type: s.mime }));
+      return urls[name];
+    };
     return { header: header, urls: urls };
   }
 
