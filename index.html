@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-<style>
+<style id="gate-style">
 :root{
   --ink:#06040f; --night:#0d0a24; --gold:#f2c987; --gold-soft:#f7e3bb;
   --rose:#ff6b95; --text:#fdf1e3;
@@ -146,7 +146,7 @@ button[disabled]{opacity:.6;cursor:default}
 
   function getPayload() {
     if (!payloadPromise) {
-      payloadPromise = fetch('payload.bin?v=1798743724382', { cache: 'force-cache' }).then(function (r) {
+      payloadPromise = fetch('payload.bin?v=1798743805730', { cache: 'force-cache' }).then(function (r) {
         if (!r.ok) throw new Error('payload');
         return r.arrayBuffer();
       }).catch(function (e) {
@@ -212,6 +212,8 @@ button[disabled]{opacity:.6;cursor:default}
     document.documentElement.dir = 'rtl';
     document.body.innerHTML = doc.body.innerHTML;
     document.body.style.overflow = '';
+    var gs = document.getElementById('gate-style');
+    if (gs && gs.parentNode) gs.parentNode.removeChild(gs);   // ستايل البوابة ميأثرش على الموقع
 
     // media -> blob urls
     var all = document.body.querySelectorAll('[src], [poster]');
